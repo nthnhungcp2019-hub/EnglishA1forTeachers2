@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English A1 for Teachers - Tiếng Anh Sơ Cấp A1 Cho Giáo Viên</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hiệu ứng lật thẻ 3D Flashcard */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+
+        /* Ẩn thanh cuộn ngang cho danh sách chủ đề */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Hiệu ứng sóng âm khi đang nghe hoặc ghi âm */
+        @keyframes pulse-speak {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .btn-speaking {
+            animation: pulse-speak 0.9s infinite ease-in-out;
+            background-color: #0284c7 !important;
+            color: #ffffff !important;
+        }
+        @keyframes pulse-mic {
+            0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.6); }
+            70% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+        .mic-recording {
+            animation: pulse-mic 1.2s infinite;
+            background-color: #e11d48 !important;
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body class="bg-sky-50/60 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Thông báo nổi (Toast) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Input ẩn dùng để tải ảnh minh họa từ máy -->
+    <input type="file" id="custom-image-input" accept="image/png, image/jpeg, image/webp" class="hidden" onchange="handleImageUpload(event)">
+    <!-- Input ẩn dùng để nhập dữ liệu JSON -->
+    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="handleImportJSON(event)">
+
+    <!-- Header tươi sáng & hiện đại -->
+    <header class="bg-gradient-to-r from-sky-600 via-teal-600 to-emerald-600 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Logo & Tiêu đề -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                        🍎
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="bg-white/20 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+                                Trình độ A1 Sơ Cấp
+                            </span>
+                            <span class="text-xs text-sky-100 hidden sm:inline">Tổ Tiếng Anh – Tin học – Công nghệ</span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">
+                            English A1 for Teachers
+                        </h1>
+                        <p class="text-xs text-sky-50/90">Tiếng Anh giao tiếp & lớp học đơn giản cho giáo viên</p>
+                    </div>
+                </div>
+
+                <!-- Thanh công cụ Giọng đọc, Tốc độ đồng bộ, Tiến độ & Sao lưu -->
+                <div class="flex flex-wrap items-center gap-2.5 bg-white/15 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/20 text-xs">
+                    <!-- Chọn giọng Anh-Mỹ / Anh-Anh -->
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-volume-high text-amber-200"></i>
+                        <select id="voice-accent" onchange="changeAccent()" class="bg-teal-800/80 text-white border border-white/25 rounded-lg px-2 py-1 text-xs focus:outline-none cursor-pointer">
+                            <option value="en-US">Giọng Mỹ (US)</option>
+                            <option value="en-GB">Giọng Anh (UK)</option>
+                        </select>
+                    </div>
+
+                    <div class="h-4 w-px bg-white/25"></div>
+
+                    <!-- Bộ chọn Tốc độ đọc đồng bộ toàn hệ thống (0.5x, 0.7x, 1.0x) -->
+                    <div class="flex items-center gap-1" role="group" aria-label="Tốc độ đọc đồng bộ">
+                        <span class="text-[11px] text-amber-200 font-semibold hidden md:inline mr-0.5"><i class="fa-solid fa-gauge-high mr-1"></i>Tốc độ:</span>
+                        <button type="button" onclick="setGlobalRate(0.5)" data-rate="0.5" class="rate-btn px-2 py-1 rounded-lg text-[11px] font-bold transition bg-white/15 hover:bg-white/25 text-white" title="Rất chậm (0.5x)">
+                            0.5x
+                        </button>
+                        <button type="button" onclick="setGlobalRate(0.7)" data-rate="0.7" class="rate-btn px-2 py-1 rounded-lg text-[11px] font-bold transition bg-white/15 hover:bg-white/25 text-white" title="Chậm (0.7x)">
+                            0.7x
+                        </button>
+                        <button type="button" onclick="setGlobalRate(1.0)" data-rate="1.0" class="rate-btn px-2 py-1 rounded-lg text-[11px] font-bold transition bg-amber-400 text-teal-950 shadow-xs" title="Chuẩn (1.0x)">
+                            1.0x
+                        </button>
+                    </div>
+
+                    <div class="h-4 w-px bg-white/25"></div>
+
+                    <!-- Thống kê tiến độ -->
+                    <div class="flex items-center gap-3">
+                        <span title="Từ vựng A1 đã thuộc">
+                            <i class="fa-solid fa-circle-check text-emerald-300 mr-1"></i>Từ: <strong id="stat-vocab">0/100</strong>
+                        </span>
+                        <span title="Mẫu câu A1 đã thuộc">
+                            <i class="fa-solid fa-comment-dots text-amber-300 mr-1"></i>Câu: <strong id="stat-sentences">0/100</strong>
+                        </span>
+                    </div>
+
+                    <div class="h-4 w-px bg-white/25 hidden sm:block"></div>
+
+                    <!-- Nút Xuất / Nhập JSON chia sẻ đồng nghiệp -->
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="exportDataJSON()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-semibold transition flex items-center gap-1" title="Xuất file JSON để sao lưu hoặc gửi đồng nghiệp">
+                            <i class="fa-solid fa-download"></i>
+                            <span class="hidden sm:inline">Xuất JSON</span>
+                        </button>
+                        <button onclick="document.getElementById('import-json-input').click()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-semibold transition flex items-center gap-1" title="Nhập dữ liệu học tập từ file JSON">
+                            <i class="fa-solid fa-upload"></i>
+                            <span class="hidden sm:inline">Nhập JSON</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Tabs điều hướng chính -->
+            <nav class="mt-3.5 flex overflow-x-auto no-scrollbar gap-2 pb-0.5" aria-label="Main Tabs">
+                <button onclick="switchTab('vocab')" id="tab-vocab" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-teal-800 shadow-sm transition">
+                    <i class="fa-solid fa-shapes text-sky-600"></i>
+                    <span>1. 10 Chủ đề Từ vựng A1</span>
+                    <span class="bg-sky-100 text-sky-800 text-[11px] px-2 py-0.5 rounded-full">100 từ</span>
+                </button>
+                <button onclick="switchTab('sentences')" id="tab-sentences" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-white hover:bg-white/15 transition">
+                    <i class="fa-solid fa-comments text-amber-200"></i>
+                    <span>2. 100 Mẫu câu Giao tiếp A1</span>
+                    <span class="bg-white/20 text-white text-[11px] px-2 py-0.5 rounded-full">100 câu</span>
+                </button>
+                <button onclick="switchTab('flashcards')" id="tab-flashcards" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-white hover:bg-white/15 transition">
+                    <i class="fa-solid fa-clone text-emerald-200"></i>
+                    <span>3. Thẻ ghi nhớ (Flashcards)</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-white hover:bg-white/15 transition">
+                    <i class="fa-solid fa-gamepad text-pink-200"></i>
+                    <span>4. Trắc nghiệm Hình & Âm thanh</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Khu vực nội dung chính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: 10 CHỦ ĐỀ TỪ VỰNG A1 (100 TỪ CÓ ẢNH + LUYỆN ĐỌC)   -->
+        <!-- ========================================================= -->
+        <section id="view-vocab" class="tab-view space-y-5">
+            <!-- Thanh lọc & Tìm kiếm -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-sky-100 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm"><i class="fa-solid fa-book-open"></i></span>
+                            10 Chủ Đề Từ Vựng Sơ Cấp A1 (100 Từ Cơ Bản)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            Bấm <strong>Nghe</strong> để nghe mẫu theo tốc độ đã chọn, bấm <strong>Luyện đọc</strong> để thu âm kiểm tra phát âm, hoặc bấm <i class="fa-solid fa-camera text-sky-600"></i> để tự tải ảnh minh họa riêng.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <div class="relative sm:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="vocab-search" oninput="renderVocabGrid()" placeholder="Tìm từ tiếng Anh / tiếng Việt..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <select id="vocab-filter-status" onchange="renderVocabGrid()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="unmastered">Chưa thuộc</option>
+                            <option value="mastered">Đã thuộc</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 10 Nút chọn Chủ đề -->
+                <div id="vocab-topic-bar" class="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+                    <!-- Được tạo tự động bằng JS -->
+                </div>
+            </div>
+
+            <!-- Lưới hiển thị các thẻ từ vựng A1 -->
+            <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Cards được tạo tự động bằng JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: 100 MẪU CÂU GIAO TIẾP A1 (10 NHÓM TÌNH HUỐNG)      -->
+        <!-- ========================================================= -->
+        <section id="view-sentences" class="tab-view hidden space-y-5">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-sky-100 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-comments"></i></span>
+                            100 Mẫu Câu Giao Tiếp A1 Thông Dụng Nhất (Câu 1 – 100)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            Câu ngắn gọn, dễ nhớ. Bấm <strong>Luyện đọc</strong> để máy chấm điểm từng từ bạn phát âm (xanh: chuẩn, cam: cần đọc rõ hơn).
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <div class="relative sm:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="sentence-search" oninput="renderSentencesList()" placeholder="Tìm mẫu câu (VD: hello, book, help)..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <select id="sentence-group-select" onchange="selectSentenceGroup(this.value)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                            <!-- Được tạo tự động bằng JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 10 Nút chọn Nhóm mẫu câu -->
+                <div id="sentence-group-bar" class="flex flex-wrap gap-2 pt-3 border-t border-slate-100">
+                    <!-- Được tạo tự động bằng JS -->
+                </div>
+            </div>
+
+            <!-- Danh sách 100 mẫu câu -->
+            <div id="sentences-container" class="space-y-5">
+                <!-- Được tạo tự động bằng JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: THẺ GHI NHỚ FLASHCARDS CÓ ẢNH MINH HỌA             -->
+        <!-- ========================================================= -->
+        <section id="view-flashcards" class="tab-view hidden max-w-2xl mx-auto space-y-5">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <label for="fc-topic-filter" class="text-xs font-bold text-slate-600 whitespace-nowrap">Chọn chủ đề:</label>
+                    <select id="fc-topic-filter" onchange="initFlashcards()" class="w-full sm:w-60 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <!-- Được tạo tự động bằng JS -->
+                    </select>
+                </div>
+                <div class="flex items-center gap-4 text-xs text-slate-600">
+                    <span>Thẻ: <strong id="fc-progress-text" class="text-sky-700">1 / 10</strong></span>
+                    <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                        <input type="checkbox" id="fc-auto-audio" checked class="rounded text-sky-600">
+                        <span>Tự đọc khi chuyển thẻ</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Thẻ lật 3D -->
+            <div class="perspective-1000 w-full h-[420px] sm:h-[440px] cursor-pointer" onclick="flipFlashcard()">
+                <div id="fc-card-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                    <!-- MẶT TRƯỚC: Ảnh minh họa + Từ A1 + Nút Nghe & Luyện đọc -->
+                    <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-md border-2 border-sky-100 p-6 flex flex-col justify-between items-center text-center">
+                        <div class="w-full flex items-center justify-between">
+                            <span id="fc-badge" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full">Chủ đề 1</span>
+                            <span id="fc-mastered-pill" class="hidden bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">
+                                <i class="fa-solid fa-check mr-1"></i>Đã thuộc
+                            </span>
+                        </div>
+
+                        <!-- Ảnh minh họa lớn -->
+                        <div id="fc-illustration" class="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-sky-50 border border-sky-100 flex items-center justify-center overflow-hidden shadow-inner my-1">
+                            <!-- Ảnh SVG hoặc ảnh người dùng tải lên -->
+                        </div>
+
+                        <div class="space-y-1">
+                            <h3 id="fc-word" class="text-3xl sm:text-4xl font-extrabold text-slate-800">hello</h3>
+                            <p id="fc-ipa" class="text-base sm:text-lg font-mono text-sky-600">/həˈləʊ/</p>
+                        </div>
+
+                        <!-- Nút Nghe & Luyện đọc ngay trên thẻ -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 pt-2" onclick="event.stopPropagation()">
+                            <button onclick="speakCurrentFc(this)" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-volume-high"></i> Nghe (<span class="active-rate-label">1.0x</span>)
+                            </button>
+                            <button onclick="practiceSpeakCurrentFc(this)" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-microphone"></i> Luyện đọc
+                            </button>
+                        </div>
+
+                        <!-- Kết quả luyện đọc trên thẻ -->
+                        <div id="fc-speech-result" class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700"></div>
+
+                        <p class="text-[11px] text-slate-400"><i class="fa-solid fa-rotate mr-1"></i>Chạm vào vùng trống trên thẻ để xem nghĩa tiếng Việt</p>
+                    </div>
+
+                    <!-- MẶT SAU: Nghĩa tiếng Việt + Câu ví dụ A1 -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-teal-600 to-sky-700 text-white rounded-3xl shadow-md p-6 sm:p-8 flex flex-col justify-between items-center text-center">
+                        <div class="w-full flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-200">Nghĩa & Ví dụ A1</span>
+                            <button onclick="event.stopPropagation(); speakCurrentFcExample(this)" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-volume-high"></i> Nghe ví dụ (<span class="active-rate-label">1.0x</span>)
+                            </button>
+                        </div>
+
+                        <div class="my-auto space-y-4 w-full">
+                            <div id="fc-back-mini-img" class="w-20 h-20 mx-auto rounded-2xl bg-white/15 p-2 flex items-center justify-center overflow-hidden"></div>
+                            <h4 id="fc-meaning" class="text-3xl sm:text-4xl font-extrabold text-white">Xin chào</h4>
+                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20 space-y-1">
+                                <p id="fc-ex-en" class="text-base sm:text-lg font-bold text-amber-200">"Hello, students!"</p>
+                                <p id="fc-ex-vi" class="text-xs sm:text-sm text-sky-100">"Xin chào các em học sinh!"</p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-sky-200">Chạm vào thẻ để quay lại mặt trước</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh điều khiển chuyển thẻ -->
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="prevFc()" class="py-3 px-4 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                    <i class="fa-solid fa-arrow-left"></i> Thẻ trước
+                </button>
+                <button onclick="toggleMasteredCurrentFc()" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                    <i class="fa-solid fa-check"></i> Đánh dấu thuộc
+                </button>
+                <button onclick="nextFc()" class="py-3 px-4 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                    Thẻ tiếp <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: TRẮC NGHIỆM NHÌN HÌNH / NGHE CHỌN TỪ A1            -->
+        <!-- ========================================================= -->
+        <section id="view-quiz" class="tab-view hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-sky-100 space-y-6">
+                <!-- Header Quiz -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Luyện phản xạ A1 vui nhộn</span>
+                        <h3 class="text-lg font-extrabold text-slate-800">Câu <span id="quiz-num">1</span> / 10</h3>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <span class="text-[11px] text-slate-400 block">Kỷ lục cao nhất</span>
+                            <span id="quiz-high-score" class="text-sm font-extrabold text-amber-600">0 điểm</span>
+                        </div>
+                        <div class="bg-sky-50 px-3.5 py-1.5 rounded-xl border border-sky-100 text-right">
+                            <span class="text-[11px] text-sky-600 block font-semibold">Điểm hiện tại</span>
+                            <span id="quiz-current-score" class="text-lg font-black text-sky-700">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nội dung câu hỏi -->
+                <div id="quiz-play-area" class="space-y-5">
+                    <div class="bg-gradient-to-b from-sky-50/80 to-white rounded-2xl p-5 border border-sky-100 text-center space-y-3">
+                        <span id="quiz-mode-badge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+                            Nhìn hình đoán từ tiếng Anh
+                        </span>
+
+                        <!-- Hình minh họa câu hỏi (hiện ở chế độ nhìn hình) -->
+                        <div id="quiz-image-box" class="w-28 h-28 mx-auto rounded-2xl bg-white border border-sky-100 shadow-sm flex items-center justify-center overflow-hidden"></div>
+
+                        <p id="quiz-question-text" class="text-lg sm:text-xl font-extrabold text-slate-800">
+                            Hình trên là từ tiếng Anh nào?
+                        </p>
+
+                        <button id="quiz-listen-btn" onclick="playQuizAudio(this)" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition">
+                            <i class="fa-solid fa-volume-high"></i> Nghe phát âm từ này (<span class="active-rate-label">1.0x</span>)
+                        </button>
+                    </div>
+
+                    <!-- 4 Lựa chọn -->
+                    <div id="quiz-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Được tạo tự động bằng JS -->
+                    </div>
+
+                    <!-- Phản hồi Đúng / Sai -->
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm border"></div>
+
+                    <div class="flex justify-end">
+                        <button id="quiz-next-btn" onclick="nextQuizStep()" class="hidden px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition">
+                            Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Màn hình tổng kết điểm -->
+                <div id="quiz-summary-area" class="hidden text-center py-6 space-y-4">
+                    <div class="text-5xl">🏆</div>
+                    <h3 class="text-2xl font-extrabold text-slate-800">Chúc mừng Thầy/Cô đã hoàn thành!</h3>
+                    <p id="quiz-summary-detail" class="text-slate-600 text-sm">Bạn trả lời đúng 9/10 câu hỏi A1.</p>
+                    <div id="quiz-final-points" class="text-4xl font-black text-sky-600">90 điểm</div>
+                    <button onclick="startQuiz()" class="px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition">
+                        <i class="fa-solid fa-rotate-right mr-2"></i>Chơi lượt mới
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Hộp thoại nhập tay dự phòng khi trình duyệt không hỗ trợ Micro -->
+    <div id="manual-speech-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3 text-amber-600">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-microphone-slash"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-800">Trình duyệt chưa hỗ trợ thu âm trực tiếp</h3>
+                    <p class="text-xs text-slate-500">Bạn có thể nghe mẫu và tự luyện đọc theo bên dưới</p>
+                </div>
+            </div>
+            <div class="bg-sky-50 rounded-2xl p-4 text-center space-y-2 border border-sky-100">
+                <p class="text-xs text-slate-500">Mẫu cần luyện đọc:</p>
+                <p id="fallback-target-text" class="text-lg font-extrabold text-sky-800">Hello! Good morning.</p>
+                <button onclick="speakText(document.getElementById('fallback-target-text').textContent, this)" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-volume-high"></i> Nghe giọng mẫu (<span class="active-rate-label">1.0x</span>)
+                </button>
+            </div>
+            <div class="flex justify-end">
+                <button onclick="closeManualSpeechModal()" class="px-5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-sky-100 mt-10 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="text-base">🏫</span>
+                <span><strong>English A1 for Teachers</strong> — Tài liệu tự học tiếng Anh giao tiếp trình độ A1 cho giáo viên.</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="resetAllData()" class="text-rose-500 hover:underline font-medium">Đặt lại tiến độ</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: DỮ LIỆU A1, MINH HỌA SVG, SPEECH API & QUIZ    -->
+    <!-- ========================================================= -->
+    <script>
+        // ============================================================
+        // 1. TRÌNH TẠO HÌNH MINH HỌA VECTOR KAWAII / CHIBI SẮC NÉT
+        // ============================================================
+        function getIllustrationSVG(wordId, emoji, bgHex, accentHex) {
+            const customShapes = {
+                'w4_1': `<circle cx="60" cy="60" r="34" fill="#ef4444" stroke="#991b1b" stroke-width="4"/><circle cx="48" cy="48" r="8" fill="#fca5a5" opacity="0.7"/>`,
+                'w4_2': `<circle cx="60" cy="60" r="34" fill="#3b82f6" stroke="#1e40af" stroke-width="4"/><circle cx="48" cy="48" r="8" fill="#93c5fd" opacity="0.7"/>`,
+                'w4_3': `<circle cx="60" cy="60" r="34" fill="#22c55e" stroke="#166534" stroke-width="4"/><circle cx="48" cy="48" r="8" fill="#86efac" opacity="0.7"/>`,
+                'w4_4': `<circle cx="60" cy="60" r="34" fill="#eab308" stroke="#854d0e" stroke-width="4"/><circle cx="48" cy="48" r="8" fill="#fef08a" opacity="0.8"/>`,
+                'w4_5': `<circle cx="60" cy="60" r="34" fill="#ffffff" stroke="#94a3b8" stroke-width="4"/>`,
+                'w4_6': `<circle cx="60" cy="60" r="34" fill="#1e293b" stroke="#0f172a" stroke-width="4"/><circle cx="48" cy="48" r="7" fill="#475569"/>`,
+                'w4_7': `<circle cx="60" cy="60" r="34" fill="#38bdf8" stroke="#0369a1" stroke-width="4"/>`,
+                'w4_8': `<rect x="28" y="28" width="64" height="64" rx="10" fill="#a855f7" stroke="#6b21a8" stroke-width="4"/>`,
+                'w4_9': `<polygon points="60,18 72,46 102,48 79,68 86,98 60,82 34,98 41,68 18,48 48,46" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>`,
+                'w3_1': `<rect x="28" y="24" width="64" height="72" rx="16" fill="#0ea5e9"/><text x="60" y="76" font-size="48" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter, sans-serif">1</text>`,
+                'w3_2': `<rect x="28" y="24" width="64" height="72" rx="16" fill="#10b981"/><text x="60" y="76" font-size="48" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter, sans-serif">2</text>`,
+                'w3_3': `<rect x="28" y="24" width="64" height="72" rx="16" fill="#f59e0b"/><text x="60" y="76" font-size="48" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter, sans-serif">3</text>`,
+                'w3_4': `<rect x="22" y="24" width="76" height="72" rx="16" fill="#8b5cf6"/><text x="60" y="75" font-size="42" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter, sans-serif">10</text>`
+            };
+
+            const innerGraphic = customShapes[wordId]
+                ? customShapes[wordId]
+                : `<circle cx="60" cy="56" r="38" fill="${accentHex}" opacity="0.22"/>
+                   <text x="60" y="72" font-size="52" text-anchor="middle">${emoji}</text>`;
+
+            return `
+                <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="120" height="120" rx="20" fill="${bgHex}"/>
+                    <circle cx="20" cy="20" r="6" fill="${accentHex}" opacity="0.3"/>
+                    <circle cx="102" cy="98" r="8" fill="${accentHex}" opacity="0.25"/>
+                    ${innerGraphic}
+                </svg>
+            `;
+        }
+
+        // ============================================================
+        // 2. DỮ LIỆU 10 CHỦ ĐỀ TỪ VỰNG A1 (100 TỪ CƠ BẢN NHẤT)
+        // ============================================================
+        const VOCAB_TOPICS = [
+            {
+                id: 1,
+                title: "Chào hỏi & Làm quen",
+                enTitle: "Greetings & Introductions",
+                emoji: "👋",
+                bg: "#e0f2fe",
+                accent: "#0284c7",
+                words: [
+                    { id: "w1_1", word: "hello", ipa: "/həˈləʊ/", meaning: "Xin chào", exEn: "Hello, class!", exVi: "Xin chào cả lớp!", emoji: "👋" },
+                    { id: "w1_2", word: "good morning", ipa: "/ˌɡʊd ˈmɔːnɪŋ/", meaning: "Chào buổi sáng", exEn: "Good morning, everyone.", exVi: "Chào buổi sáng mọi người.", emoji: "🌅" },
+                    { id: "w1_3", word: "name", ipa: "/neɪm/", meaning: "Tên", exEn: "My name is Lan.", exVi: "Tên tôi là Lan.", emoji: "📛" },
+                    { id: "w1_4", word: "teacher", ipa: "/ˈtiːtʃər/", meaning: "Giáo viên", exEn: "I am a teacher.", exVi: "Tôi là giáo viên.", emoji: "👩‍🏫" },
+                    { id: "w1_5", word: "student", ipa: "/ˈstjuːdnt/", meaning: "Học sinh", exEn: "He is a good student.", exVi: "Em ấy là học sinh ngoan.", emoji: "🧑‍🎓" },
+                    { id: "w1_6", word: "friend", ipa: "/frend/", meaning: "Bạn bè", exEn: "She is my friend.", exVi: "Cô ấy là bạn của tôi.", emoji: "🤝" },
+                    { id: "w1_7", word: "nice", ipa: "/naɪs/", meaning: "Tốt đẹp / Vui", exEn: "Have a nice day!", exVi: "Chúc một ngày tốt lành!", emoji: "😊" },
+                    { id: "w1_8", word: "meet", ipa: "/miːt/", meaning: "Gặp gỡ", exEn: "Nice to meet you.", exVi: "Rất vui được gặp bạn.", emoji: "🙋" },
+                    { id: "w1_9", word: "thank you", ipa: "/ˈθæŋk juː/", meaning: "Cảm ơn", exEn: "Thank you very much.", exVi: "Cảm ơn bạn rất nhiều.", emoji: "🙏" },
+                    { id: "w1_10", word: "goodbye", ipa: "/ˌɡʊdˈbaɪ/", meaning: "Tạm biệt", exEn: "Goodbye, see you tomorrow!", exVi: "Tạm biệt, hẹn gặp lại ngày mai!", emoji: "👋" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Đồ dùng lớp học",
+                enTitle: "Classroom Objects",
+                emoji: "📚",
+                bg: "#fef3c7",
+                accent: "#d97706",
+                words: [
+                    { id: "w2_1", word: "book", ipa: "/bʊk/", meaning: "Quyển sách", exEn: "Open your book.", exVi: "Hãy mở sách của em ra.", emoji: "📖" },
+                    { id: "w2_2", word: "pen", ipa: "/pen/", meaning: "Cây bút mực / bút bi", exEn: "This is a blue pen.", exVi: "Đây là một cây bút xanh.", emoji: "🖊️" },
+                    { id: "w2_3", word: "pencil", ipa: "/ˈpensl/", meaning: "Bút chì", exEn: "Write with a pencil.", exVi: "Hãy viết bằng bút chì.", emoji: "✏️" },
+                    { id: "w2_4", word: "ruler", ipa: "/ˈruːlər/", meaning: "Cái thước kẻ", exEn: "I have a long ruler.", exVi: "Tôi có một cây thước dài.", emoji: "📏" },
+                    { id: "w2_5", word: "bag", ipa: "/bæɡ/", meaning: "Cặp sách / túi", exEn: "Put your book in the bag.", exVi: "Cất sách vào cặp nhé.", emoji: "🎒" },
+                    { id: "w2_6", word: "desk", ipa: "/desk/", meaning: "Bàn học", exEn: "Clean your desk, please.", exVi: "Lau sạch bàn học của em nhé.", emoji: "🪑" },
+                    { id: "w2_7", word: "chair", ipa: "/tʃeər/", meaning: "Cái ghế", exEn: "Sit on your chair.", exVi: "Ngồi xuống ghế của em.", emoji: "💺" },
+                    { id: "w2_8", word: "board", ipa: "/bɔːrd/", meaning: "Cái bảng", exEn: "Look at the board.", exVi: "Hãy nhìn lên bảng.", emoji: "🟩" },
+                    { id: "w2_9", word: "computer", ipa: "/kəmˈpjuːtər/", meaning: "Máy vi tính", exEn: "Turn on the computer.", exVi: "Hãy bật máy tính lên.", emoji: "💻" },
+                    { id: "w2_10", word: "clock", ipa: "/klɒk/", meaning: "Đồng hồ treo tường", exEn: "Look at the clock.", exVi: "Hãy nhìn lên đồng hồ.", emoji: "🕰️" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Số đếm & Thời gian cơ bản",
+                enTitle: "Numbers & Basic Time",
+                emoji: "⏰",
+                bg: "#ede9fe",
+                accent: "#7c3aed",
+                words: [
+                    { id: "w3_1", word: "one", ipa: "/wʌn/", meaning: "Số một (1)", exEn: "I have one pen.", exVi: "Tôi có một cây bút.", emoji: "1️⃣" },
+                    { id: "w3_2", word: "two", ipa: "/tuː/", meaning: "Số hai (2)", exEn: "Read page two.", exVi: "Đọc trang số hai.", emoji: "2️⃣" },
+                    { id: "w3_3", word: "three", ipa: "/θriː/", meaning: "Số ba (3)", exEn: "We have three books.", exVi: "Chúng ta có ba quyển sách.", emoji: "3️⃣" },
+                    { id: "w3_4", word: "ten", ipa: "/ten/", meaning: "Số mười (10)", exEn: "You have ten minutes.", exVi: "Các em có 10 phút.", emoji: "🔟" },
+                    { id: "w3_5", word: "morning", ipa: "/ˈmɔːnɪŋ/", meaning: "Buổi sáng", exEn: "I teach in the morning.", exVi: "Tôi dạy vào buổi sáng.", emoji: "🌤️" },
+                    { id: "w3_6", word: "afternoon", ipa: "/ˌɑːftəˈnuːn/", meaning: "Buổi chiều", exEn: "Good afternoon, class.", exVi: "Chào buổi chiều cả lớp.", emoji: "🌇" },
+                    { id: "w3_7", word: "today", ipa: "/təˈdeɪ/", meaning: "Hôm nay", exEn: "Today is Monday.", exVi: "Hôm nay là thứ Hai.", emoji: "📅" },
+                    { id: "w3_8", word: "week", ipa: "/wiːk/", meaning: "Tuần lễ", exEn: "See you next week.", exVi: "Hẹn gặp lại tuần sau.", emoji: "🗓️" },
+                    { id: "w3_9", word: "hour", ipa: "/ˈaʊər/", meaning: "Giờ đồng hồ / tiếng", exEn: "The class is one hour.", exVi: "Tiết học kéo dài một tiếng.", emoji: "⏳" },
+                    { id: "w3_10", word: "time", ipa: "/taɪm/", meaning: "Thời gian / Giờ giấc", exEn: "What time is it?", exVi: "Bây giờ là mấy giờ?", emoji: "⌚" }
+                ]
+            },
+            {
+                id: 4,
+                title: "Màu sắc & Hình khối",
+                enTitle: "Colors & Shapes",
+                emoji: "🎨",
+                bg: "#fce7f3",
+                accent: "#db2777",
+                words: [
+                    { id: "w4_1", word: "red", ipa: "/red/", meaning: "Màu đỏ", exEn: "It is a red apple.", exVi: "Đó là một quả táo đỏ.", emoji: "🔴" },
+                    { id: "w4_2", word: "blue", ipa: "/bluː/", meaning: "Màu xanh dương", exEn: "The sky is blue.", exVi: "Bầu trời màu xanh dương.", emoji: "🔵" },
+                    { id: "w4_3", word: "green", ipa: "/ɡriːn/", meaning: "Màu xanh lá", exEn: "The board is green.", exVi: "Tấm bảng màu xanh lá.", emoji: "🟢" },
+                    { id: "w4_4", word: "yellow", ipa: "/ˈjeləʊ/", meaning: "Màu vàng", exEn: "I like yellow flowers.", exVi: "Tôi thích hoa màu vàng.", emoji: "🟡" },
+                    { id: "w4_5", word: "white", ipa: "/waɪt/", meaning: "Màu trắng", exEn: "This is a white paper.", exVi: "Đây là tờ giấy trắng.", emoji: "⚪" },
+                    { id: "w4_6", word: "black", ipa: "/blæk/", meaning: "Màu đen", exEn: "I have a black bag.", exVi: "Tôi có một chiếc cặp đen.", emoji: "⚫" },
+                    { id: "w4_7", word: "circle", ipa: "/ˈsɜːkl/", meaning: "Hình tròn", exEn: "Draw a circle.", exVi: "Hãy vẽ một hình tròn.", emoji: "⭕" },
+                    { id: "w4_8", word: "square", ipa: "/skweər/", meaning: "Hình vuông", exEn: "This box is a square.", exVi: "Chiếc hộp này hình vuông.", emoji: "🟪" },
+                    { id: "w4_9", word: "star", ipa: "/stɑːr/", meaning: "Ngôi sao", exEn: "You get a gold star!", exVi: "Em nhận được một ngôi sao vàng!", emoji: "⭐" },
+                    { id: "w4_10", word: "big", ipa: "/bɪɡ/", meaning: "To / Lớn", exEn: "Our school is big.", exVi: "Trường của chúng ta rất lớn.", emoji: "🐘" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Môn học & Hoạt động đơn giản",
+                enTitle: "Subjects & Activities",
+                emoji: "📐",
+                bg: "#ccfbf1",
+                accent: "#0d9488",
+                words: [
+                    { id: "w5_1", word: "English", ipa: "/ˈɪŋɡlɪʃ/", meaning: "Môn Tiếng Anh", exEn: "I learn English every day.", exVi: "Tôi học tiếng Anh mỗi ngày.", emoji: "🔤" },
+                    { id: "w5_2", word: "Math", ipa: "/mæθ/", meaning: "Môn Toán", exEn: "I teach Math.", exVi: "Tôi dạy môn Toán.", emoji: "➗" },
+                    { id: "w5_3", word: "Art", ipa: "/ɑːrt/", meaning: "Môn Mỹ thuật", exEn: "Students love Art class.", exVi: "Học sinh rất thích giờ Mỹ thuật.", emoji: "🖌️" },
+                    { id: "w5_4", word: "Music", ipa: "/ˈmjuːzɪk/", meaning: "Môn Âm nhạc", exEn: "Let's listen to Music.", exVi: "Hãy cùng nghe nhạc nào.", emoji: "🎵" },
+                    { id: "w5_5", word: "IT", ipa: "/ˌaɪ ˈtiː/", meaning: "Môn Tin học", exEn: "We use computers in IT.", exVi: "Chúng ta dùng máy tính ở môn Tin học.", emoji: "🖥️" },
+                    { id: "w5_6", word: "read", ipa: "/riːd/", meaning: "Đọc", exEn: "Read this word, please.", exVi: "Hãy đọc từ này nhé.", emoji: "📖" },
+                    { id: "w5_7", word: "write", ipa: "/raɪt/", meaning: "Viết", exEn: "Write your name here.", exVi: "Viết tên của em vào đây.", emoji: "✍️" },
+                    { id: "w5_8", word: "listen", ipa: "/ˈlɪsn/", meaning: "Lắng nghe", exEn: "Listen to me carefully.", exVi: "Hãy lắng nghe thầy/cô kỹ nhé.", emoji: "👂" },
+                    { id: "w5_9", word: "speak", ipa: "/spiːk/", meaning: "Nói / Phát biểu", exEn: "Speak loudly, please.", exVi: "Hãy nói to lên nhé.", emoji: "🗣️" },
+                    { id: "w5_10", word: "play", ipa: "/pleɪ/", meaning: "Chơi / Trò chơi", exEn: "Let's play a game!", exVi: "Chúng ta cùng chơi một trò chơi nhé!", emoji: "🎲" }
+                ]
+            },
+            {
+                id: 6,
+                title: "Trường học & Phòng chức năng",
+                enTitle: "School & Places",
+                emoji: "🏫",
+                bg: "#e0e7ff",
+                accent: "#4f46e5",
+                words: [
+                    { id: "w6_1", word: "school", ipa: "/skuːl/", meaning: "Trường học", exEn: "Welcome to our school!", exVi: "Chào mừng đến trường của chúng tôi!", emoji: "🏫" },
+                    { id: "w6_2", word: "classroom", ipa: "/ˈklɑːsruːm/", meaning: "Phòng học / Lớp học", exEn: "This is my classroom.", exVi: "Đây là lớp học của tôi.", emoji: "🧑‍🏫" },
+                    { id: "w6_3", word: "library", ipa: "/ˈlaɪbrəri/", meaning: "Thư viện", exEn: "Read books in the library.", exVi: "Đọc sách ở trong thư viện.", emoji: "📚" },
+                    { id: "w6_4", word: "yard", ipa: "/jɑːrd/", meaning: "Sân trường", exEn: "Students play in the yard.", exVi: "Học sinh chơi ở sân trường.", emoji: "🌳" },
+                    { id: "w6_5", word: "gate", ipa: "/ɡeɪt/", meaning: "Cổng trường", exEn: "Meet at the school gate.", exVi: "Gặp nhau ở cổng trường nhé.", emoji: "⛩️" },
+                    { id: "w6_6", word: "office", ipa: "/ˈɒfɪs/", meaning: "Văn phòng / Phòng giáo viên", exEn: "The teachers are in the office.", exVi: "Các giáo viên đang ở văn phòng.", emoji: "🏢" },
+                    { id: "w6_7", word: "room", ipa: "/ruːm/", meaning: "Căn phòng", exEn: "This is the computer room.", exVi: "Đây là phòng máy tính.", emoji: "🚪" },
+                    { id: "w6_8", word: "door", ipa: "/dɔːr/", meaning: "Cửa ra vào", exEn: "Close the door, please.", exVi: "Vui lòng đóng cửa lại.", emoji: "🚪" },
+                    { id: "w6_9", word: "window", ipa: "/ˈwɪndəʊ/", meaning: "Cửa sổ", exEn: "Open the window.", exVi: "Hãy mở cửa sổ ra.", emoji: "🪟" },
+                    { id: "w6_10", word: "table", ipa: "/ˈteɪbl/", meaning: "Cái bàn lớn", exEn: "Put the books on the table.", exVi: "Đặt sách lên bàn nhé.", emoji: "🪵" }
+                ]
+            },
+            {
+                id: 7,
+                title: "Gia đình & Con người",
+                enTitle: "Family & People",
+                emoji: "👨‍👩‍👧‍👦",
+                bg: "#ffedd5",
+                accent: "#ea580c",
+                words: [
+                    { id: "w7_1", word: "family", ipa: "/ˈfæməli/", meaning: "Gia đình", exEn: "I love my family.", exVi: "Tôi yêu gia đình của tôi.", emoji: "👨‍👩‍👧‍👦" },
+                    { id: "w7_2", word: "father", ipa: "/ˈfɑːðər/", meaning: "Bố / Cha", exEn: "My father is a doctor.", exVi: "Bố tôi là bác sĩ.", emoji: "👨" },
+                    { id: "w7_3", word: "mother", ipa: "/ˈmʌðər/", meaning: "Mẹ / Má", exEn: "My mother is very kind.", exVi: "Mẹ tôi rất tốt bụng.", emoji: "👩" },
+                    { id: "w7_4", word: "boy", ipa: "/bɔɪ/", meaning: "Bé trai / Nam sinh", exEn: "He is a tall boy.", exVi: "Em ấy là một cậu bé cao.", emoji: "👦" },
+                    { id: "w7_5", word: "girl", ipa: "/ɡɜːrl/", meaning: "Bé gái / Nữ sinh", exEn: "She is a smart girl.", exVi: "Em ấy là một cô bé thông minh.", emoji: "👧" },
+                    { id: "w7_6", word: "child", ipa: "/tʃaɪld/", meaning: "Đứa trẻ / Con", exEn: "Every child can learn.", exVi: "Mọi đứa trẻ đều có thể học.", emoji: "🧒" },
+                    { id: "w7_7", word: "man", ipa: "/mæn/", meaning: "Người đàn ông", exEn: "That man is our principal.", exVi: "Người đàn ông đó là hiệu trưởng.", emoji: "🧔" },
+                    { id: "w7_8", word: "woman", ipa: "/ˈwʊmən/", meaning: "Người phụ nữ", exEn: "That woman is a teacher.", exVi: "Người phụ nữ đó là giáo viên.", emoji: "👩‍💼" },
+                    { id: "w7_9", word: "baby", ipa: "/ˈbeɪbi/", meaning: "Em bé", exEn: "The baby is sleeping.", exVi: "Em bé đang ngủ.", emoji: "👶" },
+                    { id: "w7_10", word: "people", ipa: "/ˈpiːpl/", meaning: "Mọi người / Con người", exEn: "Vietnamese people are friendly.", exVi: "Người Việt Nam rất thân thiện.", emoji: "👥" }
+                ]
+            },
+            {
+                id: 8,
+                title: "Thức ăn & Đồ uống cơ bản",
+                enTitle: "Food & Drinks",
+                emoji: "🍎",
+                bg: "#fee2e2",
+                accent: "#dc2626",
+                words: [
+                    { id: "w8_1", word: "water", ipa: "/ˈwɔːtər/", meaning: "Nước lọc", exEn: "Drink some water.", exVi: "Hãy uống một chút nước.", emoji: "💧" },
+                    { id: "w8_2", word: "milk", ipa: "/mɪlk/", meaning: "Sữa", exEn: "I drink milk every morning.", exVi: "Tôi uống sữa mỗi sáng.", emoji: "🥛" },
+                    { id: "w8_3", word: "rice", ipa: "/raɪs/", meaning: "Cơm / Gạo", exEn: "We eat rice for lunch.", exVi: "Chúng tôi ăn cơm vào bữa trưa.", emoji: "🍚" },
+                    { id: "w8_4", word: "bread", ipa: "/bred/", meaning: "Bánh mì", exEn: "I like bread and eggs.", exVi: "Tôi thích bánh mì và trứng.", emoji: "🍞" },
+                    { id: "w8_5", word: "apple", ipa: "/ˈæpl/", meaning: "Quả táo", exEn: "This apple is sweet.", exVi: "Quả táo này rất ngọt.", emoji: "🍎" },
+                    { id: "w8_6", word: "banana", ipa: "/bəˈnɑːnə/", meaning: "Quả chuối", exEn: "Eat a yellow banana.", exVi: "Ăn một quả chuối vàng nhé.", emoji: "🍌" },
+                    { id: "w8_7", word: "tea", ipa: "/tiː/", meaning: "Trà", exEn: "Would you like some tea?", exVi: "Bạn có muốn uống chút trà không?", emoji: "🍵" },
+                    { id: "w8_8", word: "coffee", ipa: "/ˈkɒfi/", meaning: "Cà phê", exEn: "Teachers love morning coffee.", exVi: "Giáo viên rất thích cà phê sáng.", emoji: "☕" },
+                    { id: "w8_9", word: "cake", ipa: "/keɪk/", meaning: "Bánh ngọt", exEn: "The cake is delicious.", exVi: "Chiếc bánh ngọt này rất ngon.", emoji: "🍰" },
+                    { id: "w8_10", word: "egg", ipa: "/eɡ/", meaning: "Quả trứng", exEn: "I have two eggs.", exVi: "Tôi có hai quả trứng.", emoji: "🥚" }
+                ]
+            },
+            {
+                id: 9,
+                title: "Thời tiết & Thiên nhiên",
+                enTitle: "Weather & Nature",
+                emoji: "☀️",
+                bg: "#fef9c3",
+                accent: "#ca8a04",
+                words: [
+                    { id: "w9_1", word: "sun", ipa: "/sʌn/", meaning: "Mặt trời", exEn: "The sun is bright.", exVi: "Mặt trời đang tỏa sáng.", emoji: "☀️" },
+                    { id: "w9_2", word: "rain", ipa: "/reɪn/", meaning: "Cơn mưa", exEn: "I like the rain.", exVi: "Tôi thích trời mưa.", emoji: "🌧️" },
+                    { id: "w9_3", word: "wind", ipa: "/wɪnd/", meaning: "Gió", exEn: "The wind is cool.", exVi: "Gió thổi thật mát.", emoji: "💨" },
+                    { id: "w9_4", word: "cloud", ipa: "/klaʊd/", meaning: "Đám mây", exEn: "Look at the white cloud.", exVi: "Hãy nhìn đám mây trắng kìa.", emoji: "☁️" },
+                    { id: "w9_5", word: "hot", ipa: "/hɒt/", meaning: "Nóng bức", exEn: "It is hot today.", exVi: "Hôm nay trời nóng.", emoji: "🥵" },
+                    { id: "w9_6", word: "cold", ipa: "/kəʊld/", meaning: "Lạnh lẽo", exEn: "It is cold in winter.", exVi: "Mùa đông trời lạnh.", emoji: "🥶" },
+                    { id: "w9_7", word: "tree", ipa: "/triː/", meaning: "Cái cây", exEn: "There is a big tree.", exVi: "Có một cái cây lớn.", emoji: "🌳" },
+                    { id: "w9_8", word: "flower", ipa: "/ˈflaʊər/", meaning: "Bông hoa", exEn: "This flower is pretty.", exVi: "Bông hoa này thật đẹp.", emoji: "🌸" },
+                    { id: "w9_9", word: "sky", ipa: "/skaɪ/", meaning: "Bầu trời", exEn: "Look up at the sky.", exVi: "Hãy nhìn lên bầu trời.", emoji: "🌌" },
+                    { id: "w9_10", word: "day", ipa: "/deɪ/", meaning: "Ban ngày / Ngày", exEn: "It is a sunny day.", exVi: "Đó là một ngày nắng đẹp.", emoji: "🌞" }
+                ]
+            },
+            {
+                id: 10,
+                title: "Cảm xúc & Tính từ cơ bản",
+                enTitle: "Feelings & Basic Adjectives",
+                emoji: "😄",
+                bg: "#dcfce7",
+                accent: "#16a34a",
+                words: [
+                    { id: "w10_1", word: "happy", ipa: "/ˈhæpi/", meaning: "Vui vẻ / Hạnh phúc", exEn: "I am very happy today.", exVi: "Hôm nay tôi rất vui.", emoji: "😄" },
+                    { id: "w10_2", word: "sad", ipa: "/sæd/", meaning: "Buồn bã", exEn: "Don't be sad!", exVi: "Đừng buồn nhé!", emoji: "😢" },
+                    { id: "w10_3", word: "good", ipa: "/ɡʊd/", meaning: "Tốt / Giỏi", exEn: "Very good job!", exVi: "Làm rất tốt!", emoji: "👍" },
+                    { id: "w10_4", word: "tired", ipa: "/ˈtaɪərd/", meaning: "Mệt mỏi", exEn: "I am a little tired.", exVi: "Tôi hơi mệt một chút.", emoji: "🥱" },
+                    { id: "w10_5", word: "hungry", ipa: "/ˈhʌŋɡri/", meaning: "Đói bụng", exEn: "Are you hungry?", exVi: "Bạn có đói bụng không?", emoji: "🍽️" },
+                    { id: "w10_6", word: "new", ipa: "/njuː/", meaning: "Mới", exEn: "I have a new book.", exVi: "Tôi có một quyển sách mới.", emoji: "✨" },
+                    { id: "w10_7", word: "old", ipa: "/əʊld/", meaning: "Cũ / Lớn tuổi", exEn: "How old are you?", exVi: "Bạn bao nhiêu tuổi?", emoji: "📜" },
+                    { id: "w10_8", word: "small", ipa: "/smɔːl/", meaning: "Nhỏ bé", exEn: "It is a small box.", exVi: "Đó là một chiếc hộp nhỏ.", emoji: "🐭" },
+                    { id: "w10_9", word: "fast", ipa: "/fɑːst/", meaning: "Nhanh", exEn: "You are very fast!", exVi: "Em làm nhanh thật đấy!", emoji: "🚀" },
+                    { id: "w10_10", word: "easy", ipa: "/ˈiːzi/", meaning: "Dễ dàng", exEn: "English is easy!", exVi: "Tiếng Anh thật dễ dàng!", emoji: "👌" }
+                ]
+            }
+        ];
+
+        // ============================================================
+        // 3. DỮ LIỆU 100 MẪU CÂU GIAO TIẾP A1 (10 NHÓM x 10 CÂU)
+        // ============================================================
+        const SENTENCE_GROUPS = [
+            {
+                id: 1,
+                title: "Nhóm 1 (Câu 1–10): Chào hỏi & Hỏi thăm sức khỏe",
+                emoji: "👋",
+                sentences: [
+                    { id: 1, en: "Hello! Good morning.", ipa: "/həˈləʊ ɡʊd ˈmɔːnɪŋ/", vi: "Xin chào! Chào buổi sáng." },
+                    { id: 2, en: "Good afternoon, everyone.", ipa: "/ˌɡʊd ˌɑːftəˈnuːn ˈevriwʌn/", vi: "Chào buổi chiều mọi người." },
+                    { id: 3, en: "How are you today?", ipa: "/haʊ ɑːr juː təˈdeɪ/", vi: "Hôm nay bạn khỏe không?" },
+                    { id: 4, en: "I am fine, thank you.", ipa: "/aɪ æm faɪn ˈθæŋk juː/", vi: "Tôi khỏe, cảm ơn bạn." },
+                    { id: 5, en: "I am very happy today.", ipa: "/aɪ æm ˈveri ˈhæpi təˈdeɪ/", vi: "Hôm nay tôi rất vui." },
+                    { id: 6, en: "How about you?", ipa: "/haʊ əˈbaʊt juː/", vi: "Còn bạn thì sao?" },
+                    { id: 7, en: "Long time no see!", ipa: "/lɒŋ taɪm nəʊ siː/", vi: "Lâu rồi không gặp!" },
+                    { id: 8, en: "It is good to see you.", ipa: "/ɪt ɪz ɡʊd tuː siː juː/", vi: "Rất vui được gặp bạn." },
+                    { id: 9, en: "Have a good day!", ipa: "/hæv ə ɡʊd deɪ/", vi: "Chúc một ngày tốt lành!" },
+                    { id: 10, en: "Goodbye! See you soon.", ipa: "/ˌɡʊdˈbaɪ siː juː suːn/", vi: "Tạm biệt! Hẹn sớm gặp lại." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Nhóm 2 (Câu 11–20): Giới thiệu bản thân & Công việc",
+                emoji: "👩‍🏫",
+                sentences: [
+                    { id: 11, en: "My name is Lan.", ipa: "/maɪ neɪm ɪz lɑːn/", vi: "Tên tôi là Lan." },
+                    { id: 12, en: "What is your name?", ipa: "/wɒt ɪz jɔːr neɪm/", vi: "Tên của bạn là gì?" },
+                    { id: 13, en: "Nice to meet you.", ipa: "/naɪs tuː miːt juː/", vi: "Rất vui được làm quen với bạn." },
+                    { id: 14, en: "I am a teacher.", ipa: "/aɪ æm ə ˈtiːtʃər/", vi: "Tôi là giáo viên." },
+                    { id: 15, en: "I teach Math.", ipa: "/aɪ tiːtʃ mæθ/", vi: "Tôi dạy môn Toán." },
+                    { id: 16, en: "I teach Information Technology.", ipa: "/aɪ tiːtʃ ˌɪnfəˈmeɪʃn tekˈnɒlədʒi/", vi: "Tôi dạy môn Tin học." },
+                    { id: 17, en: "I work at this school.", ipa: "/aɪ wɜːrk æt ðɪs skuːl/", vi: "Tôi làm việc tại ngôi trường này." },
+                    { id: 18, en: "I am from Vietnam.", ipa: "/aɪ æm frɒm ˌvjetˈnæm/", vi: "Tôi đến từ Việt Nam." },
+                    { id: 19, en: "I love my students.", ipa: "/aɪ lʌv maɪ ˈstjuːdnts/", vi: "Tôi yêu quý học sinh của mình." },
+                    { id: 20, en: "Let's be good friends.", ipa: "/lets biː ɡʊd frendz/", vi: "Chúng ta hãy là những người bạn tốt nhé." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Nhóm 3 (Câu 21–30): Giao tiếp cơ bản trong lớp học",
+                emoji: "📖",
+                sentences: [
+                    { id: 21, en: "Please sit down.", ipa: "/pliːz sɪt daʊn/", vi: "Mời các em ngồi xuống." },
+                    { id: 22, en: "Stand up, please.", ipa: "/stænd ʌp pliːz/", vi: "Mời các em đứng dậy." },
+                    { id: 23, en: "Open your book.", ipa: "/ˈəʊpən jɔːr bʊk/", vi: "Hãy mở sách của em ra." },
+                    { id: 24, en: "Close your book.", ipa: "/kləʊz jɔːr bʊk/", vi: "Hãy đóng sách lại." },
+                    { id: 25, en: "Listen to me.", ipa: "/ˈlɪsn tuː miː/", vi: "Hãy lắng nghe thầy/cô." },
+                    { id: 26, en: "Look at the board.", ipa: "/lʊk æt ðə bɔːrd/", vi: "Hãy nhìn lên bảng." },
+                    { id: 27, en: "Be quiet, please.", ipa: "/biː ˈkwaɪət pliːz/", vi: "Vui lòng giữ trật tự." },
+                    { id: 28, en: "Raise your hand.", ipa: "/reɪz jɔːr hænd/", vi: "Hãy giơ tay lên." },
+                    { id: 29, en: "Read after me.", ipa: "/riːd ˈɑːftər miː/", vi: "Hãy đọc theo thầy/cô." },
+                    { id: 30, en: "Write it in your notebook.", ipa: "/raɪt ɪt ɪn jɔːr ˈnəʊtbʊk/", vi: "Viết điều đó vào vở của em." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Nhóm 4 (Câu 31–40): Khen ngợi & Động viên học sinh",
+                emoji: "🌟",
+                sentences: [
+                    { id: 31, en: "Good job!", ipa: "/ɡʊd dʒɒb/", vi: "Làm tốt lắm!" },
+                    { id: 32, en: "Very good!", ipa: "/ˈveri ɡʊd/", vi: "Rất tốt!" },
+                    { id: 33, en: "Well done!", ipa: "/wel dʌn/", vi: "Giỏi lắm!" },
+                    { id: 34, en: "You are smart.", ipa: "/juː ɑːr smɑːrt/", vi: "Em thông minh lắm." },
+                    { id: 35, en: "That is right!", ipa: "/ðæt ɪz raɪt/", vi: "Đúng rồi đấy!" },
+                    { id: 36, en: "Try again!", ipa: "/traɪ əˈɡen/", vi: "Thử lại lần nữa nhé!" },
+                    { id: 37, en: "You can do it!", ipa: "/juː kæn duː ɪt/", vi: "Em có thể làm được mà!" },
+                    { id: 38, en: "Do not worry.", ipa: "/duː nɒt ˈwʌri/", vi: "Đừng lo lắng nhé." },
+                    { id: 39, en: "Great work today!", ipa: "/ɡreɪt wɜːrk təˈdeɪ/", vi: "Hôm nay làm việc rất tuyệt!" },
+                    { id: 40, en: "I am proud of you.", ipa: "/aɪ æm praʊd ɒv juː/", vi: "Thầy/cô tự hào về em." }
+                ]
+            },
+            {
+                id: 5,
+                title: "Nhóm 5 (Câu 41–50): Hỏi đáp đơn giản hàng ngày",
+                emoji: "❓",
+                sentences: [
+                    { id: 41, en: "What is this?", ipa: "/wɒt ɪz ðɪs/", vi: "Đây là cái gì?" },
+                    { id: 42, en: "It is a pen.", ipa: "/ɪt ɪz ə pen/", vi: "Nó là một cây bút." },
+                    { id: 43, en: "What color is it?", ipa: "/wɒt ˈkʌlər ɪz ɪt/", vi: "Nó có màu gì?" },
+                    { id: 44, en: "It is blue.", ipa: "/ɪt ɪz bluː/", vi: "Nó màu xanh dương." },
+                    { id: 45, en: "How many books?", ipa: "/haʊ ˈmeni bʊks/", vi: "Có bao nhiêu quyển sách?" },
+                    { id: 46, en: "There are three books.", ipa: "/ðeər ɑːr θriː bʊks/", vi: "Có ba quyển sách." },
+                    { id: 47, en: "Where is your bag?", ipa: "/weər ɪz jɔːr bæɡ/", vi: "Cặp của em ở đâu?" },
+                    { id: 48, en: "It is on the desk.", ipa: "/ɪt ɪz ɒn ðə desk/", vi: "Nó ở trên bàn." },
+                    { id: 49, en: "Do you understand?", ipa: "/duː juː ˌʌndəˈstænd/", vi: "Các em có hiểu bài không?" },
+                    { id: 50, en: "Yes, I understand.", ipa: "/jes aɪ ˌʌndəˈstænd/", vi: "Vâng, em hiểu rồi ạ." }
+                ]
+            },
+            {
+                id: 6,
+                title: "Nhóm 6 (Câu 51–60): Nhờ vả & Xin phép lịch sự",
+                emoji: "🙏",
+                sentences: [
+                    { id: 51, en: "Can you help me?", ipa: "/kæn juː help miː/", vi: "Bạn có thể giúp tôi không?" },
+                    { id: 52, en: "Please help me.", ipa: "/pliːz help miː/", vi: "Làm ơn giúp tôi với." },
+                    { id: 53, en: "May I come in?", ipa: "/meɪ aɪ kʌm ɪn/", vi: "Em xin phép vào lớp được không ạ?" },
+                    { id: 54, en: "Yes, come in.", ipa: "/jes kʌm ɪn/", vi: "Được, mời em vào." },
+                    { id: 55, en: "May I go out?", ipa: "/meɪ aɪ ɡəʊ aʊt/", vi: "Em xin phép ra ngoài được không ạ?" },
+                    { id: 56, en: "Excuse me.", ipa: "/ɪkˈskjuːz miː/", vi: "Xin lỗi cho tôi hỏi / Xin phép." },
+                    { id: 57, en: "I am sorry.", ipa: "/aɪ æm ˈsɒri/", vi: "Tôi xin lỗi." },
+                    { id: 58, en: "That is okay.", ipa: "/ðæt ɪz əʊˈkeɪ/", vi: "Không sao đâu." },
+                    { id: 59, en: "You are welcome.", ipa: "/juː ɑːr ˈwelkəm/", vi: "Không có gì đâu." },
+                    { id: 60, en: "Please speak slowly.", ipa: "/pliːz spiːk ˈsləʊli/", vi: "Vui lòng nói chậm một chút." }
+                ]
+            },
+            {
+                id: 7,
+                title: "Nhóm 7 (Câu 61–70): Thời gian & Lịch trình đơn giản",
+                emoji: "⏰",
+                sentences: [
+                    { id: 61, en: "What time is it?", ipa: "/wɒt taɪm ɪz ɪt/", vi: "Bây giờ là mấy giờ rồi?" },
+                    { id: 62, en: "It is eight o'clock.", ipa: "/ɪt ɪz eɪt əˈklɒk/", vi: "Bây giờ là tám giờ đúng." },
+                    { id: 63, en: "It is time for class.", ipa: "/ɪt ɪz taɪm fɔːr klɑːs/", vi: "Đến giờ vào học rồi." },
+                    { id: 64, en: "It is break time.", ipa: "/ɪt ɪz breɪk taɪm/", vi: "Đến giờ ra chơi rồi." },
+                    { id: 65, en: "What day is today?", ipa: "/wɒt deɪ ɪz təˈdeɪ/", vi: "Hôm nay là thứ mấy?" },
+                    { id: 66, en: "Today is Friday.", ipa: "/təˈdeɪ ɪz ˈfraɪdeɪ/", vi: "Hôm nay là thứ Sáu." },
+                    { id: 67, en: "We have class on Monday.", ipa: "/wiː hæv klɑːs ɒn ˈmʌndeɪ/", vi: "Chúng ta có tiết học vào thứ Hai." },
+                    { id: 68, en: "Please be on time.", ipa: "/pliːz biː ɒn taɪm/", vi: "Vui lòng đến đúng giờ." },
+                    { id: 69, en: "See you tomorrow.", ipa: "/siː juː təˈmɒrəʊ/", vi: "Hẹn gặp lại ngày mai." },
+                    { id: 70, en: "Have a nice weekend!", ipa: "/hæv ə naɪs ˌwiːkˈend/", vi: "Chúc cuối tuần vui vẻ!" }
+                ]
+            },
+            {
+                id: 8,
+                title: "Nhóm 8 (Câu 71–80): Ăn uống & Mua sắm cơ bản",
+                emoji: "☕",
+                sentences: [
+                    { id: 71, en: "I am hungry.", ipa: "/aɪ æm ˈhʌŋɡri/", vi: "Tôi đói bụng rồi." },
+                    { id: 72, en: "I am thirsty.", ipa: "/aɪ æm ˈθɜːrsti/", vi: "Tôi khát nước." },
+                    { id: 73, en: "I would like some water.", ipa: "/aɪ wʊd laɪk sʌm ˈwɔːtər/", vi: "Tôi muốn uống một ít nước." },
+                    { id: 74, en: "Do you like coffee?", ipa: "/duː juː laɪk ˈkɒfi/", vi: "Bạn có thích cà phê không?" },
+                    { id: 75, en: "Yes, I like tea and coffee.", ipa: "/jes aɪ laɪk tiː ænd ˈkɒfi/", vi: "Có, tôi thích trà và cà phê." },
+                    { id: 76, en: "Let's have lunch together.", ipa: "/lets hæv lʌntʃ təˈɡeðər/", vi: "Chúng ta cùng ăn trưa nhé." },
+                    { id: 77, en: "It is very delicious!", ipa: "/ɪt ɪz ˈveri dɪˈlɪʃəs/", vi: "Món này rất ngon!" },
+                    { id: 78, en: "How much is this?", ipa: "/haʊ mʌtʃ ɪz ðɪs/", vi: "Cái này giá bao nhiêu tiền?" },
+                    { id: 79, en: "It is ten dollars.", ipa: "/ɪt ɪz ten ˈdɒlərz/", vi: "Nó có giá mười đô la." },
+                    { id: 80, en: "Here you are.", ipa: "/hɪər juː ɑːr/", vi: "Của bạn đây." }
+                ]
+            },
+            {
+                id: 9,
+                title: "Nhóm 9 (Câu 81–90): Thời tiết & Sức khỏe",
+                emoji: "☀️",
+                sentences: [
+                    { id: 81, en: "How is the weather?", ipa: "/haʊ ɪz ðə ˈweðər/", vi: "Thời tiết thế nào?" },
+                    { id: 82, en: "It is sunny today.", ipa: "/ɪt ɪz ˈsʌni təˈdeɪ/", vi: "Hôm nay trời có nắng." },
+                    { id: 83, en: "It is raining outside.", ipa: "/ɪt ɪz ˈreɪnɪŋ ˌaʊtˈsaɪd/", vi: "Bên ngoài trời đang mưa." },
+                    { id: 84, en: "It is very hot.", ipa: "/ɪt ɪz ˈveri hɒt/", vi: "Trời rất nóng." },
+                    { id: 85, en: "It is cold today.", ipa: "/ɪt ɪz kəʊld təˈdeɪ/", vi: "Hôm nay trời lạnh." },
+                    { id: 86, en: "Are you okay?", ipa: "/ɑːr juː əʊˈkeɪ/", vi: "Bạn có ổn không?" },
+                    { id: 87, en: "I am tired.", ipa: "/aɪ æm ˈtaɪərd/", vi: "Tôi thấy mệt." },
+                    { id: 88, en: "Take a rest, please.", ipa: "/teɪk ə rest pliːz/", vi: "Hãy nghỉ ngơi một chút nhé." },
+                    { id: 89, en: "Drink warm water.", ipa: "/drɪŋk wɔːrm ˈwɔːtər/", vi: "Hãy uống nước ấm." },
+                    { id: 90, en: "I feel good now.", ipa: "/aɪ fiːl ɡʊd naʊ/", vi: "Bây giờ tôi thấy khỏe rồi." }
+                ]
+            },
+            {
+                id: 10,
+                title: "Nhóm 10 (Câu 91–100): Đồng nghiệp & Khách nước ngoài",
+                emoji: "🤝",
+                sentences: [
+                    { id: 91, en: "Welcome to our school!", ipa: "/ˈwelkəm tuː ˈaʊər skuːl/", vi: "Chào mừng đến với trường chúng tôi!" },
+                    { id: 92, en: "This is my classroom.", ipa: "/ðɪs ɪz maɪ ˈklɑːsruːm/", vi: "Đây là lớp học của tôi." },
+                    { id: 93, en: "Please come in and sit.", ipa: "/pliːz kʌm ɪn ænd sɪt/", vi: "Xin mời vào và ngồi chơi." },
+                    { id: 94, en: "Do you like Vietnam?", ipa: "/duː juː laɪk ˌvjetˈnæm/", vi: "Bạn có thích Việt Nam không?" },
+                    { id: 95, en: "Vietnam is very beautiful.", ipa: "/ˌvjetˈnæm ɪz ˈveri ˈbjuːtɪfl/", vi: "Việt Nam rất đẹp." },
+                    { id: 96, en: "My English is simple.", ipa: "/maɪ ˈɪŋɡlɪʃ ɪz ˈsɪmpl/", vi: "Tiếng Anh của tôi còn đơn giản." },
+                    { id: 97, en: "I am learning English.", ipa: "/aɪ æm ˈlɜːrnɪŋ ˈɪŋɡlɪʃ/", vi: "Tôi đang học tiếng Anh." },
+                    { id: 98, en: "Let's take a photo together.", ipa: "/lets teɪk ə ˈfəʊtəʊ təˈɡeðər/", vi: "Chúng ta cùng chụp một bức ảnh nhé." },
+                    { id: 99, en: "Thank you for visiting us.", ipa: "/ˈθæŋk juː fɔːr ˈvɪzɪtɪŋ ʌs/", vi: "Cảm ơn bạn đã đến thăm chúng tôi." },
+                    { id: 100, en: "Thank you very much!", ipa: "/ˈθæŋk juː ˈveri mʌtʃ/", vi: "Cảm ơn bạn rất nhiều!" }
+                ]
+            }
+        ];
+
+        // Tạo danh sách phẳng 100 từ vựng A1 để tiện tra cứu
+        const ALL_VOCAB = VOCAB_TOPICS.flatMap(topic =>
+            topic.words.map(w => ({
+                ...w,
+                topicId: topic.id,
+                topicTitle: topic.title,
+                topicBg: topic.bg,
+                topicAccent: topic.accent
+            }))
+        );
+
+        // ============================================================
+        // 4. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ LOCALSTORAGE
+        // ============================================================
+        const STORAGE_KEY = "english_a1_teachers_v2";
+        let state = {
+            masteredVocab: [],
+            masteredSentences: [],
+            customImages: {},
+            highScore: 0,
+            accent: "en-US",
+            speechRate: 1.0,
+            selectedTopic: "all",
+            selectedGroup: "all"
+        };
+
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) state = { ...state, ...JSON.parse(saved) };
+        } catch (e) {
+            console.warn("Không đọc được localStorage:", e);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast("Bộ nhớ trình duyệt đầy, không thể lưu thêm ảnh lớn.", "amber");
+            }
+            updateCounters();
+        }
+
+        function updateCounters() {
+            const statVocab = document.getElementById('stat-vocab');
+            const statSentences = document.getElementById('stat-sentences');
+            const highScoreEl = document.getElementById('quiz-high-score');
+            if (statVocab) statVocab.textContent = `${state.masteredVocab.length}/100`;
+            if (statSentences) statSentences.textContent = `${state.masteredSentences.length}/100`;
+            if (highScoreEl) highScoreEl.textContent = `${state.highScore} điểm`;
+        }
+
+        // ============================================================
+        // 5. HỆ THỐNG THÔNG BÁO TOAST & ĐIỀU HƯỚNG TAB
+        // ============================================================
+        function showToast(message, type = "emerald") {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colorMap = {
+                emerald: "bg-teal-800 border-teal-600 text-white",
+                amber: "bg-amber-600 border-amber-500 text-white",
+                rose: "bg-rose-600 border-rose-500 text-white"
+            };
+            toast.className = `${colorMap[type] || colorMap.emerald} border px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const targetView = document.getElementById(`view-${tabName}`);
+            if (targetView) targetView.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.className = "nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-white hover:bg-white/15 transition";
+            });
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            if (activeTab) {
+                activeTab.className = "nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-teal-800 shadow-sm transition";
+            }
+
+            if (tabName === 'quiz' && quizList.length === 0) {
+                startQuiz();
+            }
+        }
+
+        // ============================================================
+        // 6. TÍNH NĂNG NGHE PHÁT ÂM ĐỒNG BỘ TỐC ĐỘ (WEB SPEECH SYNTHESIS)
+        // ============================================================
+        let voicesList = [];
+        function refreshVoices() {
+            if ('speechSynthesis' in window) {
+                voicesList = window.speechSynthesis.getVoices();
+            }
+        }
+        if ('speechSynthesis' in window) {
+            refreshVoices();
+            window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+
+        function formatRateLabel(rate) {
+            const num = Number(rate) || 1.0;
+            return num === 1 ? "1.0x" : `${num}x`;
+        }
+
+        function getRateDescription(rate) {
+            const num = Number(rate) || 1.0;
+            if (num <= 0.5) return "0.5x - Rất chậm";
+            if (num <= 0.7) return "0.7x - Chậm";
+            return "1.0x - Chuẩn";
+        }
+
+        function updateRateUI() {
+            const currentRate = Number(state.speechRate) || 1.0;
+            const label = formatRateLabel(currentRate);
+
+            document.querySelectorAll('.rate-btn').forEach(btn => {
+                const btnRate = Number(btn.dataset.rate);
+                if (btnRate === currentRate) {
+                    btn.className = "rate-btn px-2 py-1 rounded-lg text-[11px] font-extrabold transition bg-amber-400 text-teal-950 shadow-xs";
+                } else {
+                    btn.className = "rate-btn px-2 py-1 rounded-lg text-[11px] font-bold transition bg-white/15 hover:bg-white/25 text-white";
+                }
+            });
+
+            document.querySelectorAll('.active-rate-label').forEach(el => {
+                el.textContent = label;
+            });
+        }
+
+        function setGlobalRate(rate) {
+            state.speechRate = Number(rate);
+            saveState();
+            updateRateUI();
+            showToast(`Đã đồng bộ tốc độ đọc: ${getRateDescription(state.speechRate)}`);
+        }
+
+        function speakText(text, btnEl = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Trình duyệt không hỗ trợ đọc giọng nói.", "amber");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            document.querySelectorAll('.btn-speaking').forEach(el => el.classList.remove('btn-speaking'));
+
+            const utter = new SpeechSynthesisUtterance(text);
+            const accent = document.getElementById('voice-accent').value || state.accent;
+            utter.lang = accent;
+            utter.rate = Number(state.speechRate) || 1.0;
+
+            if (voicesList.length > 0) {
+                const chosen = voicesList.find(v => v.lang === accent && (v.name.includes('Google') || v.name.includes('Natural')))
+                    || voicesList.find(v => v.lang.startsWith(accent))
+                    || voicesList.find(v => v.lang.startsWith('en'));
+                if (chosen) utter.voice = chosen;
+            }
+
+            if (btnEl) {
+                btnEl.classList.add('btn-speaking');
+                utter.onend = () => btnEl.classList.remove('btn-speaking');
+                utter.onerror = () => btnEl.classList.remove('btn-speaking');
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        function changeAccent() {
+            state.accent = document.getElementById('voice-accent').value;
+            saveState();
+            speakText("Hello teacher!");
+        }
+
+        // ============================================================
+        // 7. TÍNH NĂNG LUYỆN ĐỌC & CHẤM ĐIỂM PHÁT ÂM (SPEECH RECOGNITION)
+        // ============================================================
+        let activeRecognition = null;
+
+        function normalizeWords(str) {
+            return str
+                .toLowerCase()
+                .replace(/[^\w\s']/g, '')
+                .split(/\s+/)
+                .filter(Boolean);
+        }
+
+        function startPronunciationCheck(targetText, btnEl, resultElId, isSentence = false) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                document.getElementById('fallback-target-text').textContent = targetText;
+                document.getElementById('manual-speech-modal').classList.remove('hidden');
+                return;
+            }
+
+            if (activeRecognition) {
+                try { activeRecognition.stop(); } catch (e) {}
+            }
+
+            const resultBox = document.getElementById(resultElId);
+            const recognition = new SpeechRecognition();
+            activeRecognition = recognition;
+
+            recognition.lang = document.getElementById('voice-accent').value || state.accent || 'en-US';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            btnEl.classList.add('mic-recording');
+            const oldBtnHTML = btnEl.innerHTML;
+            btnEl.innerHTML = `<i class="fa-solid fa-wave-square"></i> Đang nghe...`;
+
+            if (resultBox) {
+                resultBox.classList.remove('hidden');
+                resultBox.innerHTML = `<div class="text-[11px] text-rose-600 font-semibold bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-100">🎙️ Hãy đọc to: "<strong>${targetText}</strong>"...</div>`;
+            }
+
+            recognition.onresult = (event) => {
+                const spokenText = event.results[0][0].transcript;
+                const targetWords = normalizeWords(targetText);
+                const spokenWords = normalizeWords(spokenText);
+
+                let matchedCount = 0;
+                const wordBadges = targetWords.map(tw => {
+                    const hit = spokenWords.includes(tw);
+                    if (hit) matchedCount++;
+                    return `<span class="inline-block px-1.5 py-0.5 rounded font-bold mr-1 mb-0.5 ${hit ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${tw}</span>`;
+                }).join('');
+
+                const score = targetWords.length > 0 ? Math.round((matchedCount / targetWords.length) * 100) : 0;
+                const badgeColor = score >= 80 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-amber-800 bg-amber-50 border-amber-200';
+                const statusIcon = score >= 80 ? '🎉 Chuẩn xác!' : '💪 Cố lên, thử đọc rõ hơn nhé!';
+
+                if (resultBox) {
+                    resultBox.innerHTML = `
+                        <div class="text-[11px] p-2 rounded-xl border ${badgeColor} space-y-1">
+                            <div class="flex items-center justify-between font-bold">
+                                <span>${statusIcon} (${score}%)</span>
+                                <span class="text-[10px] opacity-75">Bạn đọc: "${spokenText}"</span>
+                            </div>
+                            ${isSentence ? `<div class="pt-0.5">${wordBadges}</div>` : ''}
+                        </div>
+                    `;
+                }
+            };
+
+            recognition.onerror = (event) => {
+                if (resultBox) {
+                    const msg = event.error === 'not-allowed'
+                        ? "Vui lòng cấp quyền Micro trên trình duyệt để luyện đọc."
+                        : "Chưa nghe rõ giọng đọc, hãy bấm Luyện đọc và thử lại.";
+                    resultBox.innerHTML = `<div class="text-[11px] text-amber-700 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">${msg}</div>`;
+                }
+            };
+
+            recognition.onend = () => {
+                btnEl.classList.remove('mic-recording');
+                btnEl.innerHTML = oldBtnHTML;
+                activeRecognition = null;
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                btnEl.classList.remove('mic-recording');
+                btnEl.innerHTML = oldBtnHTML;
+            }
+        }
+
+        function closeManualSpeechModal() {
+            document.getElementById('manual-speech-modal').classList.add('hidden');
+        }
+
+        // ============================================================
+        // 8. QUẢN LÝ HÌNH ẢNH TÙY CHỈNH CHO TỪNG TỪ VỰNG
+        // ============================================================
+        let uploadingWordId = null;
+
+        function triggerCustomImageUpload(wordId) {
+            uploadingWordId = wordId;
+            const input = document.getElementById('custom-image-input');
+            input.value = "";
+            input.click();
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file || !uploadingWordId) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 280;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else if (h > maxDim) {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    state.customImages[uploadingWordId] = canvas.toDataURL('image/jpeg', 0.82);
+                    saveState();
+                    renderVocabGrid();
+                    renderFlashcard();
+                    showToast("Đã cập nhật ảnh minh họa cá nhân!");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderWordMediaHTML(item) {
+            if (state.customImages && state.customImages[item.id]) {
+                return `<img src="${state.customImages[item.id]}" alt="${item.word}" class="w-full h-full object-cover">`;
+            }
+            return getIllustrationSVG(item.id, item.emoji, item.topicBg, item.topicAccent);
+        }
+
+        // ============================================================
+        // 9. TAB 1: HIỂN THỊ 10 CHỦ ĐỀ & 100 TỪ VỰNG A1
+        // ============================================================
+        function initVocabTopics() {
+            const bar = document.getElementById('vocab-topic-bar');
+            let html = `
+                <button onclick="selectVocabTopic('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.selectedTopic === 'all' ? 'bg-sky-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    Tất cả (100 từ)
+                </button>
+            `;
+            VOCAB_TOPICS.forEach(t => {
+                const active = String(state.selectedTopic) === String(t.id);
+                html += `
+                    <button onclick="selectVocabTopic(${t.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${active ? 'bg-sky-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-sky-50'}">
+                        <span>${t.emoji}</span>
+                        <span>${t.id}. ${t.title}</span>
+                    </button>
+                `;
+            });
+            bar.innerHTML = html;
+        }
+
+        function selectVocabTopic(topicId) {
+            state.selectedTopic = topicId;
+            initVocabTopics();
+            renderVocabGrid();
+        }
+
+        function toggleMasteredVocab(wordId) {
+            const idx = state.masteredVocab.indexOf(wordId);
+            if (idx === -1) {
+                state.masteredVocab.push(wordId);
+                showToast("Đã đánh dấu thuộc từ vựng!");
+            } else {
+                state.masteredVocab.splice(idx, 1);
+            }
+            saveState();
+            renderVocabGrid();
+        }
+
+        function renderVocabGrid() {
+            const grid = document.getElementById('vocab-grid');
+            const keyword = (document.getElementById('vocab-search').value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('vocab-filter-status').value;
+
+            const filtered = ALL_VOCAB.filter(item => {
+                if (state.selectedTopic !== 'all' && String(item.topicId) !== String(state.selectedTopic)) return false;
+                const isMastered = state.masteredVocab.includes(item.id);
+                if (statusFilter === 'mastered' && !isMastered) return false;
+                if (statusFilter === 'unmastered' && isMastered) return false;
+                if (keyword) {
+                    const hay = `${item.word} ${item.meaning} ${item.exEn} ${item.exVi}`.toLowerCase();
+                    if (!hay.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500">Không tìm thấy từ vựng A1 phù hợp.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const isMastered = state.masteredVocab.includes(item.id);
+                const safeWord = item.word.replace(/'/g, "\\'");
+                const safeEx = item.exEn.replace(/'/g, "\\'");
+                const resId = `v-res-${item.id}`;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border ${isMastered ? 'border-emerald-300 bg-emerald-50/20' : 'border-sky-100'} flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <!-- Header thẻ: Nhãn chủ đề + Nút đổi ảnh + Đã thuộc -->
+                            <div class="flex items-center justify-between gap-1 mb-2.5">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 truncate">
+                                    ${item.topicId}. ${item.topicTitle}
+                                </span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="triggerCustomImageUpload('${item.id}')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-500 hover:text-sky-600 flex items-center justify-center text-xs transition" title="Tải ảnh minh họa từ máy">
+                                        <i class="fa-solid fa-camera"></i>
+                                    </button>
+                                    <button onclick="toggleMasteredVocab('${item.id}')" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition ${isMastered ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400 hover:text-emerald-600'}" title="Đánh dấu đã thuộc">
+                                        <i class="fa-solid fa-check"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Khung hình minh họa -->
+                            <div class="w-24 h-24 mx-auto rounded-2xl overflow-hidden border border-slate-100 shadow-inner mb-3">
+                                ${renderWordMediaHTML(item)}
+                            </div>
+
+                            <!-- Từ vựng, IPA, Nghĩa -->
+                            <div class="text-center space-y-0.5">
+                                <h3 class="text-xl font-extrabold text-slate-800">${item.word}</h3>
+                                <p class="text-xs font-mono text-sky-600">${item.ipa}</p>
+                                <p class="text-sm font-bold text-teal-700 pt-1">${item.meaning}</p>
+                            </div>
+
+                            <!-- Bộ 2 nút đồng bộ tốc độ: Nghe & Luyện đọc -->
+                            <div class="mt-3.5 grid grid-cols-2 gap-2">
+                                <button onclick="speakText('${safeWord}', this)" class="py-2 px-2.5 rounded-xl bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i class="fa-solid fa-volume-high"></i> Nghe (<span class="active-rate-label">${formatRateLabel(state.speechRate)}</span>)
+                                </button>
+                                <button onclick="startPronunciationCheck('${safeWord}', this, '${resId}', false)" class="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i class="fa-solid fa-microphone"></i> Luyện đọc
+                                </button>
+                            </div>
+
+                            <!-- Kết quả chấm điểm phát âm từ -->
+                            <div id="${resId}" class="hidden mt-2"></div>
+                        </div>
+
+                        <!-- Câu ví dụ siêu ngắn A1 -->
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 bg-slate-50 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold text-slate-700">"${item.exEn}"</p>
+                                <p class="text-[11px] text-slate-500">${item.exVi}</p>
+                            </div>
+                            <button onclick="speakText('${safeEx}', this)" class="px-2 h-7 rounded-lg bg-white border border-slate-200 text-sky-600 hover:bg-sky-600 hover:text-white flex items-center justify-center gap-1 shrink-0 text-[11px] font-bold transition" title="Nghe câu ví dụ theo tốc độ đã chọn">
+                                <i class="fa-solid fa-volume-low"></i>
+                                <span class="active-rate-label">${formatRateLabel(state.speechRate)}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 10. TAB 2: HIỂN THỊ 100 MẪU CÂU GIAO TIẾP A1
+        // ============================================================
+        function initSentenceGroups() {
+            const bar = document.getElementById('sentence-group-bar');
+            const sel = document.getElementById('sentence-group-select');
+
+            let barHtml = `
+                <button onclick="selectSentenceGroup('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.selectedGroup === 'all' ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    Tất cả (100 câu)
+                </button>
+            `;
+            let selHtml = `<option value="all">Tất cả 10 nhóm (100 mẫu câu)</option>`;
+
+            SENTENCE_GROUPS.forEach(g => {
+                const active = String(state.selectedGroup) === String(g.id);
+                barHtml += `
+                    <button onclick="selectSentenceGroup(${g.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-teal-50'}">
+                        ${g.emoji} Nhóm ${g.id} (${(g.id - 1) * 10 + 1}–${g.id * 10})
+                    </button>
+                `;
+                selHtml += `<option value="${g.id}" ${active ? 'selected' : ''}>${g.title}</option>`;
+            });
+
+            bar.innerHTML = barHtml;
+            sel.innerHTML = selHtml;
+        }
+
+        function selectSentenceGroup(groupId) {
+            state.selectedGroup = groupId;
+            initSentenceGroups();
+            renderSentencesList();
+        }
+
+        function toggleMasteredSentence(sentenceId) {
+            const idx = state.masteredSentences.indexOf(sentenceId);
+            if (idx === -1) {
+                state.masteredSentences.push(sentenceId);
+                showToast("Đã lưu mẫu câu vào danh sách đã thuộc!");
+            } else {
+                state.masteredSentences.splice(idx, 1);
+            }
+            saveState();
+            renderSentencesList();
+        }
+
+        function renderSentencesList() {
+            const container = document.getElementById('sentences-container');
+            const keyword = (document.getElementById('sentence-search').value || '').trim().toLowerCase();
+
+            let html = '';
+            let totalShown = 0;
+
+            SENTENCE_GROUPS.forEach(group => {
+                if (state.selectedGroup !== 'all' && String(group.id) !== String(state.selectedGroup)) return;
+
+                const matchedSentences = group.sentences.filter(s => {
+                    if (!keyword) return true;
+                    return `${s.en} ${s.vi}`.toLowerCase().includes(keyword);
+                });
+
+                if (matchedSentences.length === 0) return;
+                totalShown += matchedSentences.length;
+
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-sky-100 overflow-hidden">
+                        <div class="bg-gradient-to-r from-teal-50 to-sky-50 px-5 py-3.5 border-b border-sky-100 flex items-center justify-between">
+                            <h3 class="text-sm sm:text-base font-extrabold text-teal-900 flex items-center gap-2">
+                                <span class="text-lg">${group.emoji}</span>
+                                <span>${group.title}</span>
+                            </h3>
+                            <span class="text-xs font-bold text-teal-700 bg-white px-2.5 py-1 rounded-full border border-teal-100">${matchedSentences.length} câu</span>
+                        </div>
+                        <div class="divide-y divide-slate-100">
+                            ${matchedSentences.map(s => {
+                                const isMastered = state.masteredSentences.includes(s.id);
+                                const safeEn = s.en.replace(/'/g, "\\'");
+                                const resId = `s-res-${s.id}`;
+                                return `
+                                    <div class="p-4 hover:bg-sky-50/30 transition ${isMastered ? 'bg-emerald-50/20' : ''}">
+                                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                                            <div class="flex items-start gap-3">
+                                                <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-800 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                                    #${s.id}
+                                                </span>
+                                                <div>
+                                                    <p class="text-base sm:text-lg font-extrabold text-slate-800">${s.en}</p>
+                                                    <p class="text-xs font-mono text-sky-600">${s.ipa}</p>
+                                                    <p class="text-xs sm:text-sm font-medium text-slate-600 mt-0.5">${s.vi}</p>
+                                                </div>
+                                            </div>
+                                            <!-- Nút Nghe đồng bộ tốc độ, Luyện đọc câu, Đã thuộc -->
+                                            <div class="flex flex-wrap items-center gap-1.5 pl-12 lg:pl-0 shrink-0">
+                                                <button onclick="speakText('${safeEn}', this)" class="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white text-xs font-bold flex items-center gap-1.5 transition">
+                                                    <i class="fa-solid fa-volume-high"></i> Nghe (<span class="active-rate-label">${formatRateLabel(state.speechRate)}</span>)
+                                                </button>
+                                                <button onclick="startPronunciationCheck('${safeEn}', this, '${resId}', true)" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold flex items-center gap-1.5 transition">
+                                                    <i class="fa-solid fa-microphone"></i> Luyện đọc
+                                                </button>
+                                                <button onclick="toggleMasteredSentence(${s.id})" class="w-8 h-8 rounded-xl flex items-center justify-center transition ${isMastered ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400 hover:text-emerald-600'}" title="Đánh dấu đã thuộc">
+                                                    <i class="fa-solid fa-check text-xs"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <!-- Kết quả chấm điểm từng từ -->
+                                        <div id="${resId}" class="hidden mt-2.5 pl-12"></div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (totalShown === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500">Không tìm thấy mẫu câu phù hợp.</div>`;
+                return;
+            }
+            container.innerHTML = html;
+        }
+
+        // ============================================================
+        // 11. TAB 3: FLASHCARDS CÓ ẢNH MINH HỌA & LUYỆN ĐỌC
+        // ============================================================
+        let fcDeck = [...ALL_VOCAB];
+        let fcIdx = 0;
+        let fcFlipped = false;
+
+        function initFcTopicDropdown() {
+            const sel = document.getElementById('fc-topic-filter');
+            let html = `<option value="all">Tất cả 10 chủ đề (100 từ)</option>`;
+            VOCAB_TOPICS.forEach(t => {
+                html += `<option value="${t.id}">Chủ đề ${t.id}: ${t.title}</option>`;
+            });
+            sel.innerHTML = html;
+        }
+
+        function initFlashcards() {
+            const val = document.getElementById('fc-topic-filter').value;
+            fcDeck = val === 'all' ? [...ALL_VOCAB] : ALL_VOCAB.filter(w => String(w.topicId) === String(val));
+            fcIdx = 0;
+            renderFlashcard();
+        }
+
+        function renderFlashcard() {
+            if (fcDeck.length === 0) return;
+            const item = fcDeck[fcIdx];
+            fcFlipped = false;
+            document.getElementById('fc-card-inner').classList.remove('rotate-y-180');
+            document.getElementById('fc-speech-result').classList.add('hidden');
+
+            document.getElementById('fc-progress-text').textContent = `${fcIdx + 1} / ${fcDeck.length}`;
+            document.getElementById('fc-badge').textContent = `Chủ đề ${item.topicId}: ${item.topicTitle}`;
+
+            const masteredPill = document.getElementById('fc-mastered-pill');
+            if (state.masteredVocab.includes(item.id)) masteredPill.classList.remove('hidden');
+            else masteredPill.classList.add('hidden');
+
+            const mediaHtml = renderWordMediaHTML(item);
+            document.getElementById('fc-illustration').innerHTML = mediaHtml;
+            document.getElementById('fc-back-mini-img').innerHTML = mediaHtml;
+
+            document.getElementById('fc-word').textContent = item.word;
+            document.getElementById('fc-ipa').textContent = item.ipa;
+            document.getElementById('fc-meaning').textContent = item.meaning;
+            document.getElementById('fc-ex-en').textContent = `"${item.exEn}"`;
+            document.getElementById('fc-ex-vi').textContent = `"${item.exVi}"`;
+
+            if (document.getElementById('fc-auto-audio').checked && !document.getElementById('view-flashcards').classList.contains('hidden')) {
+                speakText(item.word);
+            }
+        }
+
+        function flipFlashcard() {
+            fcFlipped = !fcFlipped;
+            document.getElementById('fc-card-inner').classList.toggle('rotate-y-180', fcFlipped);
+        }
+
+        function speakCurrentFc(btn) {
+            speakText(fcDeck[fcIdx].word, btn);
+        }
+
+        function speakCurrentFcExample(btn) {
+            speakText(fcDeck[fcIdx].exEn, btn);
+        }
+
+        function practiceSpeakCurrentFc(btn) {
+            startPronunciationCheck(fcDeck[fcIdx].word, btn, 'fc-speech-result', false);
+        }
+
+        function nextFc() {
+            if (fcDeck.length === 0) return;
+            fcIdx = (fcIdx + 1) % fcDeck.length;
+            renderFlashcard();
+        }
+
+        function prevFc() {
+            if (fcDeck.length === 0) return;
+            fcIdx = (fcIdx - 1 + fcDeck.length) % fcDeck.length;
+            renderFlashcard();
+        }
+
+        function toggleMasteredCurrentFc() {
+            if (fcDeck.length === 0) return;
+            const item = fcDeck[fcIdx];
+            toggleMasteredVocab(item.id);
+            renderFlashcard();
+        }
+
+        // ============================================================
+        // 12. TAB 4: TRẮC NGHIỆM HÌNH ẢNH & ÂM THANH A1
+        // ============================================================
+        let quizList = [];
+        let quizStep = 0;
+        let quizScore = 0;
+        let quizCorrectCount = 0;
+        let quizLocked = false;
+
+        function playFeedbackTone(isSuccess) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (isSuccess) {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.setValueAtTime(180, ctx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.28);
+                }
+            } catch (e) {}
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz() {
+            const picked = shuffleArray(ALL_VOCAB).slice(0, 10);
+            quizList = picked.map((item, idx) => {
+                const distractors = shuffleArray(ALL_VOCAB.filter(w => w.id !== item.id)).slice(0, 3);
+                const options = shuffleArray([item, ...distractors]);
+                return {
+                    item,
+                    options,
+                    mode: idx % 2 === 0 ? 'image' : 'audio'
+                };
+            });
+
+            quizStep = 0;
+            quizScore = 0;
+            quizCorrectCount = 0;
+
+            document.getElementById('quiz-play-area').classList.remove('hidden');
+            document.getElementById('quiz-summary-area').classList.add('hidden');
+            document.getElementById('quiz-current-score').textContent = '0';
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = quizList[quizStep];
+            if (!q) return;
+            quizLocked = false;
+
+            document.getElementById('quiz-num').textContent = `${quizStep + 1}`;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const badge = document.getElementById('quiz-mode-badge');
+            const imgBox = document.getElementById('quiz-image-box');
+            const qText = document.getElementById('quiz-question-text');
+
+            if (q.mode === 'image') {
+                badge.textContent = "🖼️ Nhìn hình minh họa đoán từ";
+                badge.className = "inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+                imgBox.classList.remove('hidden');
+                imgBox.innerHTML = renderWordMediaHTML(q.item);
+                qText.textContent = `Hình trên có nghĩa "${q.item.meaning}" là từ nào?`;
+            } else {
+                badge.textContent = "🎧 Nghe phát âm và chọn từ đúng";
+                badge.className = "inline-block text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800";
+                imgBox.classList.add('hidden');
+                qText.textContent = "Bấm nút Nghe bên dưới và chọn từ bạn nghe được:";
+                if (!document.getElementById('view-quiz').classList.contains('hidden')) {
+                    setTimeout(() => speakText(q.item.word), 250);
+                }
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+            document.getElementById('quiz-choices').innerHTML = q.options.map((opt, idx) => `
+                <button onclick="answerQuiz('${opt.id}', this)" data-id="${opt.id}" class="q-choice-btn p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition text-left flex items-center gap-3 font-bold text-slate-800">
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <div>
+                        <div class="text-base">${opt.word}</div>
+                        <div class="text-xs font-mono text-slate-400">${opt.ipa}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function playQuizAudio(btn = null) {
+            const q = quizList[quizStep];
+            if (q) speakText(q.item.word, btn);
+        }
+
+        function answerQuiz(chosenId, btn) {
+            if (quizLocked) return;
+            quizLocked = true;
+
+            const q = quizList[quizStep];
+            const isCorrect = chosenId === q.item.id;
+            const fb = document.getElementById('quiz-feedback');
+
+            document.querySelectorAll('.q-choice-btn').forEach(b => {
+                const id = b.dataset.id;
+                b.classList.remove('hover:border-sky-500', 'hover:bg-sky-50/50');
+                if (id === q.item.id) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                } else if (id === chosenId && !isCorrect) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                }
+            });
+
+            playFeedbackTone(isCorrect);
+            speakText(q.item.word);
+
+            if (isCorrect) {
+                quizScore += 10;
+                quizCorrectCount++;
+                document.getElementById('quiz-current-score').textContent = `${quizScore}`;
+                if (quizScore > state.highScore) {
+                    state.highScore = quizScore;
+                    saveState();
+                }
+                fb.className = "rounded-2xl p-4 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900";
+                fb.innerHTML = `<strong>🎉 Chính xác!</strong> <strong>${q.item.word}</strong> (${q.item.ipa}) nghĩa là <strong>${q.item.meaning}</strong>.`;
+            } else {
+                fb.className = "rounded-2xl p-4 text-sm border bg-rose-50 border-rose-200 text-rose-900";
+                fb.innerHTML = `<strong>Chưa đúng rồi!</strong> Đáp án đúng là <strong>${q.item.word}</strong> (${q.item.ipa}) — <strong>${q.item.meaning}</strong>.`;
+            }
+
+            fb.classList.remove('hidden');
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuizStep() {
+            quizStep++;
+            if (quizStep >= quizList.length) {
+                document.getElementById('quiz-play-area').classList.add('hidden');
+                document.getElementById('quiz-summary-area').classList.remove('hidden');
+                document.getElementById('quiz-summary-detail').textContent = `Thầy/Cô đã trả lời đúng ${quizCorrectCount}/10 câu hỏi A1.`;
+                document.getElementById('quiz-final-points').textContent = `${quizScore} điểm`;
+                return;
+            }
+            renderQuizQuestion();
+        }
+
+        // ============================================================
+        // 13. XUẤT / NHẬP JSON & ĐẶT LẠI DỮ LIỆU
+        // ============================================================
+        function exportDataJSON() {
+            const payload = JSON.stringify(state, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `english-a1-teachers-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("Đã xuất file sao lưu JSON thành công!");
+        }
+
+        function handleImportJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    state = { ...state, ...imported };
+                    saveState();
+                    document.getElementById('voice-accent').value = state.accent || 'en-US';
+                    updateRateUI();
+                    initVocabTopics();
+                    renderVocabGrid();
+                    initSentenceGroups();
+                    renderSentencesList();
+                    renderFlashcard();
+                    showToast("Đã nhập dữ liệu học tập từ file JSON!");
+                } catch (err) {
+                    showToast("File JSON không hợp lệ.", "amber");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllData() {
+            state.masteredVocab = [];
+            state.masteredSentences = [];
+            state.customImages = {};
+            state.highScore = 0;
+            state.speechRate = 1.0;
+            saveState();
+            updateRateUI();
+            renderVocabGrid();
+            renderSentencesList();
+            renderFlashcard();
+            showToast("Đã đặt lại toàn bộ dữ liệu về mặc định.", "amber");
+        }
+
+        // Khởi chạy ứng dụng khi tải xong trang
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('voice-accent').value = state.accent;
+            updateCounters();
+            initVocabTopics();
+            renderVocabGrid();
+            initSentenceGroups();
+            renderSentencesList();
+            initFcTopicDropdown();
+            initFlashcards();
+            updateRateUI();
+        });
+    </script>
+</body>
+</html>
